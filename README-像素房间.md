@@ -1,9 +1,9 @@
-# AI 步步 · 小小房间
+# 像素栖居 · PixelNest
 
 源码：`D:\ai-bubu`
 开发分支：`codex/ui-interactions`
 基于：[funAgent/ai-bubu](https://github.com/funAgent/ai-bubu)，上游 v0.4.25。
-本地改版，没有推送到远端。
+公开仓库：[00MSJ1122/pixelnest](https://github.com/00MSJ1122/pixelnest)。本地源码目录继续使用 `D:\ai-bubu`。
 
 ## 立即体验
 
@@ -40,7 +40,7 @@ pnpm preview:room
 
 ## 验证范围
 
-已通过 243 项前端测试、生产构建（包含 TypeScript 检查）和 ESLint 检查。
+已通过 243 项前端测试、生产构建（包含 TypeScript 检查）和应用 ESLint 检查；全仓库检查仍有上游官网的 Astro 解析问题。
 已在实际浏览器验证：添加、越界拦截、真实拖动、撤销/重做、换色、刷新恢复、绕障走动、三种互动、换皮肤、深色主题和 720×600 窄窗口。
 
 本机未安装 Rust 和 Windows C++ 构建工具链，因此尚未构建 Windows 安装包，也未进行 Windows 原生窗口的实际运行验证。原生菜单与消息逻辑有单元测试，Tauri API 使用情况通过了前端类型检查。

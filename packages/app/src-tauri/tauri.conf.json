@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/tauri-apps/tauri/dev/crates/tauri-config-schema/schema.json",
-  "productName": "AIbubu Pixel Room",
+  "productName": "PixelNest",
   "version": "0.4.25",
   "identifier": "com.aibubu.pixelroom",
   "build": {
@@ -15,7 +15,7 @@
     "windows": [
       {
         "label": "pet",
-        "title": "AI 步步",
+        "title": "像素栖居 · PixelNest",
         "width": 80,
         "height": 120,
         "x": 600,
@@ -30,7 +30,7 @@
       },
       {
         "label": "social",
-        "title": "AI 步步 · 小小房间",
+        "title": "像素栖居 · PixelNest",
         "width": 960,
         "height": 760,
         "transparent": false,
@@ -53,9 +53,7 @@
   },
   "plugins": {
     "updater": {
-      "endpoints": [
-        "https://github.com/funAgent/ai-bubu/releases/latest/download/latest.json"
-      ],
+      "endpoints": ["https://github.com/funAgent/ai-bubu/releases/latest/download/latest.json"],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE1NjIwQTIyMTgyNTlCQUIKUldTcm15VVlJZ3BpRmI3UTBiNEpodnlwMDBCMWtXK3JmbExvSnhZZStnMjJFZFBoL1ZraE5tdlcK"
     }
   },

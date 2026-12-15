@@ -1,4 +1,4 @@
-# AIbubu Pixel Room · 小小房间
+# 像素栖居 · PixelNest
 
 **给你的 AI 搭子，一个能亲手布置的小房间。**
 
@@ -10,7 +10,7 @@ _A cozy, editable pixel room for your coding companion._
 
 [快速开始](#快速开始) · [怎么玩](#怎么玩) · [界面预览](#界面预览) · [开发与验证](#开发与验证) · [致谢与许可](#致谢与许可)
 
-![小小房间：像素家具、宠物互动和今日状态](docs/images/pixel-room-light.png)
+![像素栖居：像素家具、宠物互动和今日状态](docs/images/pixel-room-light.png)
 
 ## 这里有什么好玩的？
 
@@ -49,8 +49,8 @@ npm install --global pnpm@10.18.3
 ### 运行浏览器体验
 
 ```bash
-git clone https://github.com/00MSJ1122/ai-bubu-pixel-room.git
-cd ai-bubu-pixel-room
+git clone https://github.com/00MSJ1122/pixelnest.git
+cd pixelnest
 pnpm install --frozen-lockfile
 pnpm preview:room
 ```
@@ -134,14 +134,16 @@ pnpm tauri build
 ## 开发与验证
 
 ```bash
-pnpm test          # 前端行为测试
-pnpm lint:check    # ESLint 检查
-pnpm build         # TypeScript 检查及前端生产构建
+pnpm test                         # 前端行为测试
+pnpm exec eslint packages/app/src  # 应用 ESLint 检查
+pnpm build                        # TypeScript 检查及前端生产构建
 ```
 
-最近一次本地验证：**2026-12-15，243 / 243 项测试通过**，前端构建与 ESLint 检查通过。
+最近一次本地验证：**2026-12-15，243 / 243 项测试通过**，前端构建与应用 ESLint 检查通过。
 
 浏览器实操覆盖了家具添加、真实拖动、无效落点、拖出取消、撤销重做、地毯上下摆放、刷新存档、损坏存档恢复、绕障走动、互动、换肤、主题切换及 720 × 600 窄窗口。多指拖动隔离和指针捕获丢失也有回归测试。
+
+`packages/site` 保留了上游官网源码，尚未适配 PixelNest。全仓库 `pnpm lint:check` 目前仍有该目录原有的 Astro 解析问题，尚未通过。
 
 ### 项目结构
 
@@ -161,7 +163,7 @@ docs/images/            # 实际运行截图
 
 新增家具可以从 `room/model.ts` 的目录定义与 `FurnitureSprite.vue` 的像素图开始。修改皮肤资源后，请额外运行 `pnpm validate:skins`。
 
-欢迎通过 [Issues](https://github.com/00MSJ1122/ai-bubu-pixel-room/issues) 反馈复现步骤、设备与期望行为；界面相关改动请附截图。
+欢迎通过 [Issues](https://github.com/00MSJ1122/pixelnest/issues) 反馈复现步骤、设备与期望行为；界面相关改动请附截图。
 
 ## 后续方向
 

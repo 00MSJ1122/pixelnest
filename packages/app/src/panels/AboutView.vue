@@ -32,7 +32,7 @@ async function open(url: string) {
     </header>
 
     <div class="about-brand">
-      <img class="about-logo" :src="`${SKIN_BASE}/vita/pet.png`" alt="AIbubu" />
+      <img class="about-logo" :src="`${SKIN_BASE}/vita/pet.png`" alt="PixelNest" />
       <div class="brand-info">
         <p class="brand-name">{{ t('brand') }}</p>
         <p class="brand-desc">{{ t('aboutDesc') }}</p>
@@ -115,9 +115,9 @@ async function open(url: string) {
         class="about-row"
         role="button"
         tabindex="0"
-        @click="open('https://github.com/funAgent/ai-bubu')"
-        @keydown.enter="open('https://github.com/funAgent/ai-bubu')"
-        @keydown.space.prevent="open('https://github.com/funAgent/ai-bubu')"
+        @click="open('https://github.com/00MSJ1122/pixelnest')"
+        @keydown.enter="open('https://github.com/00MSJ1122/pixelnest')"
+        @keydown.space.prevent="open('https://github.com/00MSJ1122/pixelnest')"
       >
         <div class="row-icon-wrap">
           <svg class="row-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -146,9 +146,9 @@ async function open(url: string) {
         class="about-row"
         role="button"
         tabindex="0"
-        @click="open('https://github.com/funAgent/ai-bubu/issues')"
-        @keydown.enter="open('https://github.com/funAgent/ai-bubu/issues')"
-        @keydown.space.prevent="open('https://github.com/funAgent/ai-bubu/issues')"
+        @click="open('https://github.com/00MSJ1122/pixelnest/issues')"
+        @keydown.enter="open('https://github.com/00MSJ1122/pixelnest/issues')"
+        @keydown.space.prevent="open('https://github.com/00MSJ1122/pixelnest/issues')"
       >
         <div class="row-icon-wrap">
           <svg class="row-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">

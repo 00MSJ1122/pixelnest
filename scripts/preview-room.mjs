@@ -29,7 +29,7 @@ try {
   /* no existing preview */
 }
 if (running) {
-  console.info('AIbubu Pixel Room is running:', url)
+  console.info('PixelNest is running:', url)
   openBrowser()
 } else {
   const child = spawn(

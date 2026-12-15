@@ -84,7 +84,7 @@ function reset() {
 <template>
   <main :class="{ dark }">
     <header>
-      <p>AIbubu / 开发验证</p>
+      <p>PixelNest / 开发验证</p>
       <h1>实时宠物反应</h1>
       <p>复用应用内的状态管理、皮肤与播放器。这里注入模拟事件，不启动本机 Agent 监测。</p>
     </header>

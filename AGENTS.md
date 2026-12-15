@@ -1,8 +1,8 @@
-# AI 步步 (AIbubu) — Agent Instructions
+# 像素栖居 (PixelNest) — Agent Instructions
 
 ## Project
 
-AIbubu is a Tauri 2 desktop pet app that monitors AI coding tool activity and visualizes it as step counts driving a pixel-art pet.
+PixelNest is an editable pixel room and desktop companion built on funAgent/ai-bubu. It adds furniture placement, saved room layouts, pet pathfinding and interactions while retaining the upstream coding activity monitor.
 
 ## Architecture
 

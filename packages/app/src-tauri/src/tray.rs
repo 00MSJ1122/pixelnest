@@ -78,7 +78,7 @@ pub fn setup_tray(app: &App) -> Result<(), Box<dyn std::error::Error>> {
     let _tray = TrayIconBuilder::with_id(TRAY_ID)
         .icon(icon)
         .menu(&menu)
-        .tooltip(if zh { "AI 步步" } else { "AIbubu" })
+        .tooltip(if zh { "像素栖居" } else { "PixelNest" })
         .on_menu_event(|app, event| match event.id.as_ref() {
             "show" => {
                 if let Some(window) = app.get_webview_window("pet") {
