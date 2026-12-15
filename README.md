@@ -1,269 +1,179 @@
-<div align="center">
+# AIbubu Pixel Room · 小小房间
 
-# AIbubu
+**给你的 AI 搭子，一个能亲手布置的小房间。**
 
-**A coding step counter for the AI era**
+_A cozy, editable pixel room for your coding companion._
 
-Monitor your AI coding tool activity, turn it into step counts, and drive a desktop pet to walk.
+基于 [funAgent/ai-bubu](https://github.com/funAgent/ai-bubu) 的独立二改版本。在原有编码桌宠的基础上，加入家具布置、房间存档、绕障散步和更直观的互动入口。
 
-[Website](https://aibubu.app) · [中文](./README_CN.md) · [![Release](https://img.shields.io/github/v/release/funAgent/ai-bubu?style=flat-square)](https://github.com/funAgent/ai-bubu/releases)
-[![License](https://img.shields.io/github/license/funAgent/ai-bubu?style=flat-square)](./LICENSE)
-[![Stars](https://img.shields.io/github/stars/funAgent/ai-bubu?style=flat-square)](https://github.com/funAgent/ai-bubu/stargazers)
-[![Downloads](https://img.shields.io/github/downloads/funAgent/ai-bubu/total?style=flat-square)](https://github.com/funAgent/ai-bubu/releases)
+**Vue 3 · TypeScript · Pinia · Tauri 2 · MIT 代码许可**
 
-https://github.com/user-attachments/assets/2b42508f-95e7-4a6b-b0eb-02efa23425c5
+[快速开始](#快速开始) · [怎么玩](#怎么玩) · [界面预览](#界面预览) · [开发与验证](#开发与验证) · [致谢与许可](#致谢与许可)
 
-</div>
+![小小房间：像素家具、宠物互动和今日状态](docs/images/pixel-room-light.png)
 
----
+## 这里有什么好玩的？
 
-## What is it?
+- **布置自己的小角落**：12 × 8 的房间，8 类家具可自由添加、移动和移除，最多放置 40 件。
+- **摆放有规则，操作有反馈**：拖动吸附格子，越界或重叠时提示；地毯可以铺在实体家具下方。
+- **宠物会走过来**：点击空地，宠物沿可行走格子绕开家具；空闲时也会在附近散步。
+- **随手互动一下**：单击摸摸、双击戳一下，还可以招手和庆祝，配有动画与短句气泡。
+- **布置会被记住**：有效改动自动保存，支持最多 20 步撤销与重做，刷新后恢复布局。
+- **换个角色，换种心情**：复用上游皮肤系统，搭配两种墙色、两种地板，以及浅色和深色界面。
+- **保留编码搭子能力**：桌面端源码继续保留 AI 工具活跃度监测、步数统计、角色切换和局域网社交。
 
-AIbubu is a desktop pet app that monitors your usage of AI coding tools — Cursor, Claude Code, Codex CLI, OpenCode, Trae, Gemini CLI, OpenClaw, Antigravity, Cursor CLI, Antigravity CLI, Pi, and more — and quantifies your "coding activity" into steps: the more active you are, the faster your pet runs. <img src="packages/site/public/pet/together.gif" width="48" />
+房间里的散步、摆家具和互动不会增加编码步数，也不会改变真实活跃度或精力数据。
 
-- **Idle** — you're slacking off
-- **Walk** — you're coding at a gentle pace
-- **Run** — you and AI are in great sync
-- **Sprint** — you're on fire
+## 当前状态
 
-|                            Idle                            |                            Walk                            |                            Run                            |                            Sprint                            |
-| :--------------------------------------------------------: | :--------------------------------------------------------: | :-------------------------------------------------------: | :----------------------------------------------------------: |
-| <img src="packages/site/public/pet/idle.gif" width="48" /> | <img src="packages/site/public/pet/walk.gif" width="48" /> | <img src="packages/site/public/pet/run.gif" width="48" /> | <img src="packages/site/public/pet/sprint.gif" width="48" /> |
+| 模式             | 可以做什么                                         | 验证情况                                                               |
+| ---------------- | -------------------------------------------------- | ---------------------------------------------------------------------- |
+| 浏览器体验       | 布置房间、自动存档、宠物走动、互动、换肤和主题切换 | 已在实际浏览器验证                                                     |
+| Tauri 桌面端源码 | 悬浮桌宠、原生快捷菜单、跨窗口互动及上游监测能力   | 已完成前端类型检查和相关单元测试；尚未进行本改版的原生运行与安装包验证 |
 
-## Features
+> 浏览器体验使用明确标注的演示统计数据，并使用独立的预览存档。体验房间功能无需模型 API Key。真实编码监测需要运行 Tauri 桌面端。
 
-### AI Tool Activity Monitoring
+## 快速开始
 
-AIbubu monitors your AI coding tools in real-time through a pluggable adapter system — no hooks to install, no config to change. It reads existing local data (databases, logs, process info) passively.
+### 环境准备
 
-- **Cursor** — polls the local SQLite database (`state.vscdb`), maps Composer statuses like `generating` / `streaming` to high activity
-- **Cursor CLI** — watches the CLI-specific state file `~/.cursor/agent-cli-state.json`
-- **Claude Code** — parses JSONL session logs under `~/.claude/projects/`
-- **Codex CLI** — parses `rollout-*.jsonl` session logs
-- **OpenCode** — parses JSONL session logs under `~/.local/state/opencode/`
-- **Trae** — monitors process CPU usage
-- **Gemini CLI** — file-mtime monitoring under `~/.gemini/` (kept for existing users; upstream has retired the CLI)
-- **OpenClaw** — file-mtime monitoring of agent session directories under `~/.openclaw/`
-- **Antigravity** — file-mtime monitoring of the IDE's global storage (encrypted store, mtime as the activity signal)
-- **Antigravity CLI** — file-mtime monitoring under `~/.gemini/antigravity-cli/`, plus the `agy` process as fallback
-- **Pi Coding Agent** — file-mtime monitoring under `~/.pi/`
-- **Process fallback** — when the primary adapter finds nothing, each provider can fall back to process-level CPU detection automatically
-- **Multi-tool boost** — using multiple AI tools simultaneously accelerates your pet's progression (2 tools ×1.8, 3+ tools ×2.5 speed multiplier)
-- **Extensible** — add support for any tool by writing a TOML config file; 5 adapter types available (`sqlite` / `jsonl` / `process` / `file_mtime` / `vscode_ext`)
+- Node.js 24：当前本地验证所用版本。
+- pnpm：仓库声明的包管理器版本为 `10.18.3`。
 
-### Movement & Mood
-
-**Movement** — your pet's speed reflects how long you've been actively coding:
-
-| State  | Condition    | Score  |
-| :----: | :----------- | :----- |
-|  Idle  | No activity  | 0      |
-|  Walk  | Active < 60s | 25–49  |
-|  Run   | Active 60s+  | 50–74  |
-| Sprint | Active 180s+ | 75–100 |
-
-A **45-second cooldown bridge** keeps the pet moving during brief gaps between agent tool calls, so your coding flow feels continuous.
-
-**Mood** — visual effects layer on top of movement:
-
-| Mood       | Trigger                       | Visual Effect                                |
-| :--------- | :---------------------------- | :------------------------------------------- |
-| Sleepy 💤  | Idle for 10 minutes           | Drifting "zzz" letters + breathing + dimming |
-| Excited 🔥 | Sprint or activity score ≥ 90 | Speed smoke puffs + shake + glow             |
-| Normal     | Default                       | No effects                                   |
-
-### Pet Interaction
-
-- **Single click** — pat reaction with floating ❤️ 💕 particles
-- **Double click** — poke reaction with ❗ ❓ particles
-- **Hold & drag** — grab the pet and drag it anywhere on screen (150ms hold threshold to distinguish from clicks)
-- **Right-click** — open the social panel
-- **Hover tooltip** — "Hold to drag" / "Click to interact · Right-click for menu"
-
-### Realtime Reactions
-
-Edge-triggered reactions layered on top of movement — the pet responds to what your AI tools are doing right now:
-
-|  Event   | Trigger                                         | Reaction                                                    |
-| :------: | :---------------------------------------------- | :---------------------------------------------------------- |
-| 🚀 Start | First tool becomes active                       | Attention bounce                                            |
-| ⚡ Multi | 2+ tools working in parallel                    | Busy jiggle (×2 speed boost)                                |
-| 🎉 Done  | All tools quiet after 30s+ of work              | Celebration jump                                            |
-|  💤 Sit  | 50 min of continuous work (5-min gaps forgiven) | Drowsy sway + optional system notification (off by default) |
-
-Each event has its own cooldown (15s / 30s / 120s / 30min) and priority ordering; skins can define dedicated sprite frames for the reactions via optional `react_*` animation keys.
-
-### Health Loop
-
-Your pet's energy mirrors your work/rest rhythm — you rest, it rests:
-
-- **Activity drains energy** (−5 per 1000 steps, never below 10 so it never collapses)
-- **A real break recovers it** — 25+ minutes of continuous idle earns +10 every 5 minutes
-- **Low energy makes the idle pet drowsy early** (normal ≥70 / sleepy 30–70 / tired <30) via the mood system
-- **Sedentary nudge** — the 50-minute `sit` reaction can also fire a system notification, off by default, enabled in settings; permission-denied silently falls back to animation only
-
-### Step Counter & Insights
-
-- **Daily steps** — each monitor tick adds `⌊score / 10⌋` steps based on your current activity score
-- **90-day history** — stored locally, rolls over at local midnight
-- **Insights dashboard**:
-  - 7-day and 30-day trend charts
-  - 24-hour activity heatmap
-  - AI tool usage breakdown (active minutes per provider)
-  - Consecutive active days streak
-
-### Skin System
-
-8 built-in skins with custom import support:
-
-|                              Vita                               |                              Tard                               |                              Mort                               |                              Doux                               |                              Boy                               |                              Dinosaur                               |                              Glube                               |                              Line                               |
-| :-------------------------------------------------------------: | :-------------------------------------------------------------: | :-------------------------------------------------------------: | :-------------------------------------------------------------: | :------------------------------------------------------------: | :-----------------------------------------------------------------: | :--------------------------------------------------------------: | :-------------------------------------------------------------: |
-| <img src="packages/app/public/skins/vita/pet.png" width="48" /> | <img src="packages/app/public/skins/tard/pet.png" width="48" /> | <img src="packages/app/public/skins/mort/pet.png" width="48" /> | <img src="packages/app/public/skins/doux/pet.png" width="48" /> | <img src="packages/app/public/skins/boy/pet.png" width="48" /> | <img src="packages/app/public/skins/dinosaur/pet.png" width="48" /> | <img src="packages/app/public/skins/glube/pet.png" width="48" /> | <img src="packages/app/public/skins/line/pet.png" width="48" /> |
-
-- **Custom import** — import from folder or ZIP archive
-- **Multiple formats** — Sprite Sheet (PNG), Lottie, GIF, APNG
-- **4 required animation states** — idle / walk / run / sprint, each with configurable frame rate, frame count, and start frame
-- **Downloadable template** — built-in example with creation guide
-
-### LAN Social <img src="packages/site/public/pet/together.gif" width="48" />
-
-- **Auto-discovery** — UDP broadcast on port 23456, finds teammates on the same network automatically
-- **Leaderboard** — ranked by daily step count
-- **5-second heartbeat** — syncs nickname, steps, activity score, movement state, and skin in real-time
-- **Pet escort** — online teammates appear as miniature pets walking alongside yours
-- **Privacy-first** — LAN-only, no server, no account required
-
-### System
-
-- **Transparent window** — frameless, transparent background, always on top, hidden from taskbar
-- **macOS fullscreen overlay** — optionally keep the pet visible over fullscreen apps (NSPanel)
-- **System tray** — show/hide pet, leaderboard, quit; tray icon updates with live pet sprite frames
-- **Launch at login** — auto-start on macOS / Windows / Linux
-- **Auto-update** — checks GitHub Releases for new versions, download and install in-app
-- **Bilingual UI** — Chinese / English, auto-detects system language
-- **Theme** — Light / Dark / System
-- **Privacy** — all data stored locally, nothing uploaded to any server
-- **Cross-platform** — macOS 14+, Windows, Linux (AppImage / deb)
-
-## Screenshots
-
-|                                 Today                                  |                              Leaderboard                              |
-| :--------------------------------------------------------------------: | :-------------------------------------------------------------------: |
-| <img src="packages/site/public/screenshot/today_en.jpg" width="280" /> | <img src="packages/site/public/screenshot/rank_en.jpg" width="280" /> |
-
-|                                Skins                                 |                                 Settings                                 |                                 About                                  |
-| :------------------------------------------------------------------: | :----------------------------------------------------------------------: | :--------------------------------------------------------------------: |
-| <img src="packages/site/public/screenshot/pet_en.jpg" width="280" /> | <img src="packages/site/public/screenshot/setting_en.jpg" width="280" /> | <img src="packages/site/public/screenshot/about_en.jpg" width="280" /> |
-
-## Installation
-
-### macOS
-
-Download the latest `.dmg` from [Releases](https://github.com/funAgent/ai-bubu/releases).
-
-> Requires macOS 14.0+
-
-### Windows
-
-Download the latest `.msi` from [Releases](https://github.com/funAgent/ai-bubu/releases).
-
-### Linux
-
-Download `.AppImage` or `.deb` from [Releases](https://github.com/funAgent/ai-bubu/releases).
-
-## Build from Source
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) 22+
-- [pnpm](https://pnpm.io/) 9+
-- [Rust](https://www.rust-lang.org/tools/install) (stable)
-- Tauri 2 system dependencies: see [Tauri docs](https://v2.tauri.app/start/prerequisites/)
-
-### Steps
+如尚未安装 pnpm：
 
 ```bash
-# Clone the repo
-git clone https://github.com/funAgent/ai-bubu.git
-cd ai-bubu
+npm install --global pnpm@10.18.3
+```
 
-# Install dependencies
-pnpm install
+### 运行浏览器体验
 
-# Development mode
+```bash
+git clone https://github.com/00MSJ1122/ai-bubu-pixel-room.git
+cd ai-bubu-pixel-room
+pnpm install --frozen-lockfile
+pnpm preview:room
+```
+
+启动后会自动打开 [http://127.0.0.1:1420](http://127.0.0.1:1420)。预览服务仅监听本机地址。
+
+**Windows 用户**完成依赖安装后，也可以双击项目根目录的 `启动像素房间.cmd`。再次运行启动器时，会复用已经运行的房间预览服务。
+
+### 运行桌面端源码
+
+先安装 Rust，并按照 [Tauri 2 官方前置条件](https://v2.tauri.app/start/prerequisites/) 配置当前平台的依赖；Windows 还需要对应的 C++ 构建工具和 WebView2。
+
+```bash
 pnpm tauri dev
+```
 
-# Development mode (with mock peer data)
-pnpm dev:mock
+构建桌面安装包：
 
-# Build for production
+```bash
 pnpm tauri build
 ```
 
-## Project Structure
+本二改版尚未验证 Windows 原生安装包；macOS 与 Linux 也未完成本版本的原生运行验证。上游自动更新安装入口已关闭，发布自己的桌面版本时需要独立配置签名和更新来源。
 
+## 怎么玩
+
+### 布置房间
+
+1. 点击右上角 **布置房间**。
+2. 从家具小铺选一件家具，再点击地板放下。
+3. 拖动已有家具调整位置；绿色落点可放置，红色落点需要换个位置。
+4. 选中家具后，可以用方向键微调或移除。
+5. 点击 **完成布置** 返回陪伴模式。每次有效改动都会自动保存。
+
+| 家具       | 占地格数 | 用途                       |
+| ---------- | -------- | -------------------------- |
+| 工作书桌   | 2 × 1    | 给工作区留个位置           |
+| 小木椅     | 1 × 1    | 搭配书桌或独立摆放         |
+| 故事书架   | 2 × 1    | 装点房间                   |
+| 常青盆栽   | 1 × 1    | 给角落添一点绿色           |
+| 暖光落地灯 | 1 × 1    | 营造温暖氛围               |
+| 午睡小床   | 2 × 2    | 布置休息区                 |
+| 软软沙发   | 2 × 1    | 布置休息区                 |
+| 编织地毯   | 3 × 2    | 地面装饰，可铺在实体家具下 |
+
+实体家具不能越界、相互重叠或盖住宠物当前所在格。地毯之间也不能重叠。
+
+### 操作速查
+
+| 操作                   | 效果                         |
+| ---------------------- | ---------------------------- |
+| 点击空地               | 让宠物走过去；不可达时会提示 |
+| 单击 / 双击宠物        | 摸摸 / 戳一下                |
+| 摸摸、招手、庆祝按钮   | 播放对应互动与气泡反馈       |
+| 拖动家具               | 吸附到新的格子               |
+| 方向键                 | 微调已选中的家具             |
+| Delete / Backspace     | 移除已选家具                 |
+| Ctrl / Cmd + Z         | 撤销                         |
+| Ctrl / Cmd + Shift + Z | 重做                         |
+| Esc                    | 取消当前选择或拖动           |
+
+支持键盘选中家具。系统开启“减少动画”后，宠物停止自动漫步，手动移动会即时到达。
+
+## 界面预览
+
+| 家具布置                                                           | 深色界面与不同配色                                                 |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| ![家具小铺、格子吸附和布置工具](docs/images/pixel-room-editor.png) | ![深色主题、暖杏墙面和胡桃木地板](docs/images/pixel-room-dark.png) |
+
+截图来自实际运行的浏览器体验版，统计数字为演示数据。
+
+## 存档与数据
+
+- 房间布局保存在本机；浏览器体验版使用浏览器本地存储。
+- 浏览器预览和正式桌面布局使用不同的存档键，不覆盖正式编码统计。
+- 撤销历史仅保留在当前会话中，布局本身可以跨刷新恢复。
+- 非空损坏存档会先保留备份，再恢复示例房间；保存失败会显示未保存状态，并提供重试入口。
+- 空白字符串存档按首次打开处理，不额外保留备份。
+- “恢复示例”需要再次确认，恢复后仍可在当前会话内撤销。
+
+## 开发与验证
+
+```bash
+pnpm test          # 前端行为测试
+pnpm lint:check    # ESLint 检查
+pnpm build         # TypeScript 检查及前端生产构建
 ```
-packages/
-├── app/                 # Tauri desktop application
-│   ├── src/             # Vue 3 frontend
-│   ├── src-tauri/       # Rust backend
-│   ├── providers/       # AI tool monitor configs (TOML)
-│   └── public/skins/   # Built-in skin assets
-└── site/                # Astro marketing site
-scripts/                 # Utility scripts
+
+最近一次本地验证：**2026-12-15，243 / 243 项测试通过**，前端构建与 ESLint 检查通过。
+
+浏览器实操覆盖了家具添加、真实拖动、无效落点、拖出取消、撤销重做、地毯上下摆放、刷新存档、损坏存档恢复、绕障走动、互动、换肤、主题切换及 720 × 600 窄窗口。多指拖动隔离和指针捕获丢失也有回归测试。
+
+### 项目结构
+
+```text
+packages/app/
+├── src/
+│   ├── room/            # 房间画面、家具、碰撞、寻路和互动
+│   ├── stores/room.ts   # 布置状态、自动存档、撤销与重做
+│   ├── pet/             # 复用的宠物及皮肤渲染
+│   ├── panels/          # 今日统计、角色、设置等页面
+│   └── dev/preview.ts   # 浏览器体验初始化
+├── src-tauri/           # Rust / Tauri 桌面端
+└── public/skins/        # 原有角色素材与各自的来源信息
+scripts/preview-room.mjs # 本地体验启动器
+docs/images/            # 实际运行截图
 ```
 
-## Adding Custom Providers
+新增家具可以从 `room/model.ts` 的目录定义与 `FurnitureSprite.vue` 的像素图开始。修改皮肤资源后，请额外运行 `pnpm validate:skins`。
 
-AIbubu's monitoring is driven by TOML config files. Adding support for a new AI tool is as simple as writing a `.toml` file — no code changes needed. See the [Provider Configuration Guide](./packages/app/providers/README.md) for templates and instructions.
+欢迎通过 [Issues](https://github.com/00MSJ1122/ai-bubu-pixel-room/issues) 反馈复现步骤、设备与期望行为；界面相关改动请附截图。
 
-## Tech Stack
+## 后续方向
 
-| Layer             | Technology                                          |
-| ----------------- | --------------------------------------------------- |
-| Desktop framework | Tauri 2, Rust                                       |
-| Frontend          | Vue 3, Pinia, Vite                                  |
-| Website           | Astro                                               |
-| Testing           | Vitest                                              |
-| Tooling           | pnpm workspace, ESLint, Prettier, Husky, commitlint |
+- Windows 原生运行与安装包验证。
+- 房间布局导入、导出和分享。
+- 更多家具样式与场景互动。
 
-## Contributing
+## 致谢与许可
 
-Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for details.
+- **原项目**：[funAgent/ai-bubu](https://github.com/funAgent/ai-bubu)。桌宠、编码活跃度监测、统计、社交和皮肤系统来自上游，本版本从上游 `v0.4.25` 开始二次开发。
+- **本版本新增**：房间编辑器、原创 SVG/CSS 家具、房间寻路、布局存档和配套交互界面。
+- **角色素材**：保留上游作者及来源信息，详见各皮肤目录中的 `skin.json` 与原作者页面；其中 Vita、Tard、Mort、Doux 来自 [arks](https://arks.itch.io/dino-characters)，清单标注为 CC0。
+- **代码许可**：沿用 [MIT License](LICENSE)，保留原有版权声明。角色素材的具体作者、来源及已声明授权以对应皮肤信息为准。
 
-### Contributors
-
-<a href="https://github.com/funAgent/ai-bubu/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=funAgent/ai-bubu" />
-</a>
-
-## Contact
-
-<div align="center">
-
-[![X (Twitter)](https://img.shields.io/badge/@funAgentApp-000000?style=flat&logo=x&logoColor=white)](https://x.com/funAgentApp)
-[![X (Twitter)](https://img.shields.io/badge/@hash--panda-000000?style=flat&logo=x&logoColor=white)](https://x.com/hash-panda)
-
-</div>
-
-## Support
-
-If AIbubu makes your coding sessions more fun, consider giving it a ⭐ — it helps others discover the project!
-
-[![Star this repo](https://img.shields.io/github/stars/funAgent/ai-bubu?style=social)](https://github.com/funAgent/ai-bubu)
-
-## Star History
-
-<div align="center">
-
-[![Star History Chart](https://api.star-history.com/svg?repos=funAgent/ai-bubu&type=date&legend=top-left)](https://star-history.com/#funAgent/ai-bubu&type=date&legend=top-left)
-
-</div>
-
-## Credits
-
-- Pixel dinosaur characters by [arks](https://arks.itch.io/) (itch.io)
-
-## License
-
-[MIT](./LICENSE)
+本仓库由 [00MSJ1122](https://github.com/00MSJ1122) 维护。
