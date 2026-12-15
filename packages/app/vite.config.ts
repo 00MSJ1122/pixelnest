@@ -35,6 +35,8 @@ export default defineConfig({
   server: {
     port: 1420,
     strictPort: true,
+    headers:
+      process.env.VITE_ROOM_PREVIEW === 'true' ? { 'X-Aibubu-Room-Preview': 'true' } : undefined,
     host: host || false,
     hmr: host ? { protocol: 'ws', host, port: 1421 } : undefined,
     watch: { ignored: ['**/src-tauri/**'] },

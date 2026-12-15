@@ -6,7 +6,8 @@ import { useI18n } from '@/composables/useI18n'
 import type { SkinManifest, MovementState, SkinAnimationConfig, ReactionEvent } from '@/types'
 import { resolveAnimation, resolveReactionAnimation } from '@/utils/skin'
 
-export const SKIN_BASE = 'skin://localhost'
+export const SKIN_BASE = import.meta.env.DEV && import.meta.env.VITE_ROOM_PREVIEW === 'true'
+  ? '/skins' : 'skin://localhost'
 
 interface SkinEntry {
   id: string

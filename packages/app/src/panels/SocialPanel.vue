@@ -6,6 +6,8 @@ import { useSettingsStore } from '@/stores/settings'
 import { useI18n } from '@/composables/useI18n'
 import { useAutoUpdater } from '@/composables/useAutoUpdater'
 import { SKIN_BASE } from '@/stores/skin'
+import RoomView from '@/room/RoomView.vue'
+import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import Leaderboard from './Leaderboard.vue'
 import TodayView from './TodayView.vue'
 import SkinMarket from './SkinMarket.vue'
@@ -30,17 +32,17 @@ const isLight = computed(() => {
 })
 
 const TAB_KEY = 'aibubu-active-tab'
-type Tab = 'today' | 'leaderboard' | 'skins' | 'settings' | 'about'
+type Tab = 'room' | 'today' | 'leaderboard' | 'skins' | 'settings' | 'about'
 
 function loadTab(): Tab {
   try {
     const saved = localStorage.getItem(TAB_KEY) as Tab | null
-    if (saved && ['today', 'leaderboard', 'skins', 'settings', 'about'].includes(saved))
+    if (saved && ['room', 'today', 'leaderboard', 'skins', 'settings', 'about'].includes(saved))
       return saved
   } catch {
     /* private mode */
   }
-  return 'today'
+  return 'room'
 }
 
 const activeTab = ref<Tab>(loadTab())
@@ -53,18 +55,15 @@ watch(activeTab, (val) => {
   }
 })
 
-const navKeys: Tab[] = ['today', 'leaderboard', 'skins', 'settings', 'about']
+const navKeys: Tab[] = ['room', 'today', 'leaderboard', 'skins', 'settings', 'about']
 
 function onKeydown(event: KeyboardEvent) {
   if (event.metaKey || event.ctrlKey || event.altKey) return
   const tag = (event.target as HTMLElement)?.tagName
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
   const key = event.key
-  if (key === '1') activeTab.value = 'today'
-  else if (key === '2') activeTab.value = 'leaderboard'
-  else if (key === '3') activeTab.value = 'skins'
-  else if (key === '4') activeTab.value = 'settings'
-  else if (key === '5') activeTab.value = 'about'
+  const tab = navKeys[Number(key) - 1]
+  if (tab && !document.querySelector('[aria-modal="true"]')) activeTab.value = tab
 }
 
 const mql = window.matchMedia('(prefers-color-scheme: dark)')
@@ -85,19 +84,31 @@ watch(
   isLight,
   (light) => {
     appWindow.setTheme(light ? 'light' : 'dark')
-    const bg = light ? '#f8fafc' : '#0f0f14'
+    const bg = light ? '#f7f4e9' : '#202820'
     document.documentElement.style.backgroundColor = bg
     document.body.style.backgroundColor = bg
   },
   { immediate: true },
 )
 
+let unlistenRoom: UnlistenFn | null = null
+let disposed = false
 onMounted(() => {
+  void listen('aibubu:open-room', () => {
+    activeTab.value = 'room'
+  })
+    .then((fn) => {
+      if (disposed) fn()
+      else unlistenRoom = fn
+    })
+    .catch((error) => console.warn('Room navigation listener unavailable', error))
   window.addEventListener('keydown', onKeydown)
   mql.addEventListener('change', onMediaChange)
 })
 
 onUnmounted(() => {
+  disposed = true
+  unlistenRoom?.()
   window.removeEventListener('keydown', onKeydown)
   mql.removeEventListener('change', onMediaChange)
 })
@@ -127,7 +138,22 @@ onUnmounted(() => {
           @click="activeTab = tab"
         >
           <svg
-            v-if="tab === 'today'"
+            v-if="tab === 'room'"
+            class="nav-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="m3 11 9-7 9 7M5.5 9.5V20H18.5V9.5M9.5 20v-7h5v7"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </svg>
+          <svg
+            v-else-if="tab === 'today'"
             class="nav-icon"
             viewBox="0 0 24 24"
             fill="none"
@@ -233,7 +259,8 @@ onUnmounted(() => {
     </nav>
 
     <main class="content">
-      <TodayView v-if="activeTab === 'today'" />
+      <RoomView v-if="activeTab === 'room'" />
+      <TodayView v-else-if="activeTab === 'today'" />
 
       <div v-else-if="activeTab === 'leaderboard'" class="list-view">
         <header class="view-header">
@@ -276,7 +303,7 @@ onUnmounted(() => {
     color 0.2s;
 }
 .sidebar {
-  width: 72px;
+  width: 84px;
   background: var(--bg-sidebar);
   border-right: 1px solid var(--border);
   display: flex;
@@ -336,7 +363,7 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  padding: 8px 4px;
+  padding: 12px 4px;
   border: none;
   background: none;
   border-radius: 10px;
@@ -369,7 +396,7 @@ onUnmounted(() => {
   height: 18px;
 }
 .nav-label {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 500;
 }
 .sidebar-footer {

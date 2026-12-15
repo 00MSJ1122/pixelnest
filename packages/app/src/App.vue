@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, watch } from 'vue'
+import { listen, type UnlistenFn } from '@tauri-apps/api/event'
+import { applyPetAction } from './utils/petActions'
 import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import PetRenderer from './pet/PetRenderer.vue'
@@ -104,11 +106,20 @@ function onStorageChange(e: StorageEvent) {
   }
 }
 
-onMounted(() => {
-  window.addEventListener('storage', onStorageChange)
+let unlistenAction: UnlistenFn | null = null
+let actionListenerDisposed = false
+onMounted(async () => {
+  const fn = await listen('aibubu:pet-action', (event) => {
+    applyPetAction(event.payload)
+  })
+  if (actionListenerDisposed) fn()
+  else unlistenAction = fn
+  if (!actionListenerDisposed) window.addEventListener('storage', onStorageChange)
 })
 
 onUnmounted(() => {
+  actionListenerDisposed = true
+  unlistenAction?.()
   window.removeEventListener('storage', onStorageChange)
   if (cleanupMockPeers) cleanupMockPeers()
 })

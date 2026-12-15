@@ -6,6 +6,7 @@ import { SKIN_BASE } from '@/stores/skin'
 
 const { t } = useI18n()
 const appVersion = __APP_VERSION__
+const roomEdition = true
 const {
   status: updateStatus,
   newVersion,
@@ -38,29 +39,32 @@ async function open(url: string) {
         <div class="brand-version-row">
           <span class="brand-version">v{{ appVersion }}</span>
           <span class="version-sep">·</span>
-          <template v-if="updateStatus === 'idle' || updateStatus === 'error'">
-            <button class="inline-update-btn" @click="checkForUpdate(false)">
-              {{ t('updateCheckBtn') }}
-            </button>
-          </template>
-          <template v-else-if="updateStatus === 'checking'">
-            <span class="update-inline-status">{{ t('updateChecking') }}</span>
-          </template>
-          <template v-else-if="updateStatus === 'up-to-date'">
-            <span class="update-inline-status up-to-date">{{ t('updateUpToDate') }}</span>
-          </template>
-          <template v-else-if="updateStatus === 'available'">
-            <button class="inline-update-btn accent" @click="downloadAndInstall()">
-              {{ t('updateNewVersion') }} {{ newVersion }} — {{ t('updateDownloadBtn') }}
-            </button>
-          </template>
-          <template v-else-if="updateStatus === 'downloading'">
-            <span class="update-inline-status">{{ t('updateDownloading') }}</span>
-          </template>
-          <template v-else-if="updateStatus === 'ready'">
-            <button class="inline-update-btn accent" @click="installAndRelaunch()">
-              {{ t('updateRestartBtn') }}
-            </button>
+          <span v-if="roomEdition" class="brand-version">{{ t('roomLocalEdition') }}</span>
+          <template v-if="!roomEdition">
+            <template v-if="updateStatus === 'idle' || updateStatus === 'error'">
+              <button class="inline-update-btn" @click="checkForUpdate(false)">
+                {{ t('updateCheckBtn') }}
+              </button>
+            </template>
+            <template v-else-if="updateStatus === 'checking'">
+              <span class="update-inline-status">{{ t('updateChecking') }}</span>
+            </template>
+            <template v-else-if="updateStatus === 'up-to-date'">
+              <span class="update-inline-status up-to-date">{{ t('updateUpToDate') }}</span>
+            </template>
+            <template v-else-if="updateStatus === 'available'">
+              <button class="inline-update-btn accent" @click="downloadAndInstall()">
+                {{ t('updateNewVersion') }} {{ newVersion }} — {{ t('updateDownloadBtn') }}
+              </button>
+            </template>
+            <template v-else-if="updateStatus === 'downloading'">
+              <span class="update-inline-status">{{ t('updateDownloading') }}</span>
+            </template>
+            <template v-else-if="updateStatus === 'ready'">
+              <button class="inline-update-btn accent" @click="installAndRelaunch()">
+                {{ t('updateRestartBtn') }}
+              </button>
+            </template>
           </template>
         </div>
         <p v-if="updateStatus === 'error'" class="update-error">{{ updateError }}</p>

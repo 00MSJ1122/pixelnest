@@ -107,7 +107,7 @@ function loadTheme(): ThemeMode {
   } catch {
     /* noop */
   }
-  return 'dark'
+  return 'light'
 }
 
 const DEFAULT_SKIN = 'vita'

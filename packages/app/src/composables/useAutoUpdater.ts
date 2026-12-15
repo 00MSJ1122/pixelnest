@@ -11,6 +11,7 @@ export type UpdateStatus =
   | 'ready'
   | 'error'
 
+const ROOM_EDITION = true
 const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000
 
 const status = ref<UpdateStatus>('idle')
@@ -24,6 +25,7 @@ let downloaded = 0
 let periodicTimer: ReturnType<typeof setInterval> | null = null
 
 async function checkForUpdate(silent = true) {
+  if (ROOM_EDITION) return
   if (status.value === 'checking' || status.value === 'downloading') return
   if (silent && (status.value === 'available' || status.value === 'ready')) return
 
@@ -60,6 +62,7 @@ async function checkForUpdate(silent = true) {
 }
 
 function startPeriodicCheck() {
+  if (ROOM_EDITION) return
   if (periodicTimer) return
   periodicTimer = setInterval(() => checkForUpdate(true), CHECK_INTERVAL_MS)
 }

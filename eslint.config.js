@@ -36,6 +36,8 @@ export default [
         Event: 'readonly',
         KeyboardEvent: 'readonly',
         MouseEvent: 'readonly',
+        PointerEvent: 'readonly',
+        HTMLButtonElement: 'readonly',
         StorageEvent: 'readonly',
         MediaQueryListEvent: 'readonly',
         IntersectionObserver: 'readonly',
