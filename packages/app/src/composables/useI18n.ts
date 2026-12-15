@@ -1,3 +1,4 @@
+import { roomMessages } from '@/room/messages'
 import { ref, computed } from 'vue'
 
 export type Lang = 'zh' | 'en'
@@ -36,6 +37,7 @@ if (typeof window !== 'undefined') {
 
 const messages: Record<Lang, Record<string, string>> = {
   zh: {
+    ...roomMessages.zh,
     brand: 'AI 步步',
     today: '今日',
     leaderboard: '排行',
@@ -184,6 +186,7 @@ const messages: Record<Lang, Record<string, string>> = {
     interactHint: '单击互动 · 右键菜单',
   },
   en: {
+    ...roomMessages.en,
     brand: 'AIbubu',
     today: 'Today',
     leaderboard: 'Rank',

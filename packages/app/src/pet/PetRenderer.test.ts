@@ -132,3 +132,14 @@ describe('pet reaction rendering', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 })
+
+it('renders local room walking without changing monitored movement', async () => {
+  const wrapper = await renderPet()
+  const skin = useSkinStore()
+  skin.currentManifest.animations.walk = { file: 'walk.png', loop: true }
+  await wrapper.setProps({ movementOverride: 'walk' })
+  expect(wrapper.find('.sprite').attributes('data-src')).toMatch(/walk.png$/)
+  expect(usePetStore().movementState).toBe('idle')
+  await wrapper.setProps({ movementOverride: undefined })
+  expect(wrapper.find('.sprite').attributes('data-src')).toMatch(/idle.png$/)
+})

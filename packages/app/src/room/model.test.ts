@@ -27,16 +27,20 @@ describe('room paths', () => {
   it('walks around obstacles through adjacent free cells', () => {
     const path = findPath([chair('a', 1, 0)], { x: 0, y: 0 }, { x: 2, y: 0 })
     expect(path).toHaveLength(4)
-    expect(path?.at(-1)).toEqual({ x: 2, y: 0 })
+    expect(path?.[path.length - 1]).toEqual({ x: 2, y: 0 })
     expect(path).not.toContainEqual({ x: 1, y: 0 })
   })
   it('reports blocked, enclosed and outside targets as unreachable', () => {
-    expect(findPath([chair('a', 1, 0), chair('b', 0, 1)], { x: 0, y: 0 }, { x: 2, y: 2 })).toBeNull()
+    expect(
+      findPath([chair('a', 1, 0), chair('b', 0, 1)], { x: 0, y: 0 }, { x: 2, y: 2 }),
+    ).toBeNull()
     expect(findPath([chair('a', 1, 0)], { x: 0, y: 0 }, { x: 1, y: 0 })).toBeNull()
     expect(findPath([], { x: 0, y: 0 }, { x: 12, y: 0 })).toBeNull()
   })
   it('treats rugs as walkable and same-position requests as no movement', () => {
-    expect(findPath([{ id: 'r', type: 'rug', x: 0, y: 0 }], { x: 0, y: 0 }, { x: 1, y: 0 })).toEqual([{ x: 1, y: 0 }])
+    expect(
+      findPath([{ id: 'r', type: 'rug', x: 0, y: 0 }], { x: 0, y: 0 }, { x: 1, y: 0 }),
+    ).toEqual([{ x: 1, y: 0 }])
     expect(findPath([], { x: 2, y: 2 }, { x: 2, y: 2 })).toEqual([])
   })
 })
@@ -47,12 +51,32 @@ describe('room saves', () => {
     expect(decodeLayout(JSON.stringify(layout))).toEqual(layout)
   })
   it.each([
-    '{bad', '{"version":2,"items":[]}', '{"version":1,"items":null}',
+    '{bad',
+    '{"version":2,"items":[]}',
+    '{"version":1,"items":null}',
     JSON.stringify({ ...createDefaultLayout(), items: [chair('a', 0, 0), chair('a', 2, 2)] }),
     JSON.stringify({ ...createDefaultLayout(), items: [chair('a', 0, 0), chair('b', 0, 0)] }),
-    JSON.stringify({ ...createDefaultLayout(), items: [{ id: 'a', type: '__proto__', x: 0, y: 0 }] }),
-    JSON.stringify({ ...createDefaultLayout(), items: Array.from({ length: 41 }, (_, i) => chair(String(i), i % 12, Math.floor(i / 12))) }),
+    JSON.stringify({
+      ...createDefaultLayout(),
+      items: [{ id: 'a', type: '__proto__', x: 0, y: 0 }],
+    }),
+    JSON.stringify({
+      ...createDefaultLayout(),
+      items: Array.from({ length: 41 }, (_, i) => chair(String(i), i % 12, Math.floor(i / 12))),
+    }),
   ])('rejects damaged or unsafe layout %s', (raw) => {
     expect(() => decodeLayout(raw)).toThrow()
   })
+})
+
+it('rejects layouts with no walkable space for the pet', () => {
+  const items = Array.from({ length: 24 }, (_, i) => ({
+    id: String(i),
+    type: 'bed',
+    x: (i % 6) * 2,
+    y: Math.floor(i / 6) * 2,
+  }))
+  expect(() =>
+    decodeLayout(JSON.stringify({ version: 1, items, wall: 'sage', floor: 'oak' })),
+  ).toThrow()
 })

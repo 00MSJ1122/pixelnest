@@ -6,20 +6,31 @@ import SpriteRenderer from './renderers/SpriteRenderer.vue'
 import LottieRenderer from './renderers/LottieRenderer.vue'
 import ImageRenderer from './renderers/ImageRenderer.vue'
 
+import type { MovementState } from '@/types'
+
+const props = defineProps<{ movementOverride?: MovementState }>()
 const skinStore = useSkinStore()
 const petStore = usePetStore()
 
+const visualMovement = computed(() => props.movementOverride ?? petStore.movementState)
+
 const reactionAnimation = computed(() => skinStore.getReactionAnimation(petStore.reactionEvent))
 const currentAnimation = computed(
-  () => reactionAnimation.value ?? skinStore.getAnimationForState(petStore.movementState),
+  () => reactionAnimation.value ?? skinStore.getAnimationForState(visualMovement.value),
 )
 const playbackKey = computed(() =>
   reactionAnimation.value ? petStore.interactionTick : 'movement',
 )
 
-const isIdle = computed(() => petStore.movementState === 'idle')
+const isIdle = computed(() => visualMovement.value === 'idle')
 
-const animState = computed(() => petStore.resolvedAnimationState)
+const animState = computed(
+  () =>
+    petStore.interactionState ??
+    (visualMovement.value === 'idle' && petStore.moodState !== 'normal'
+      ? petStore.moodState
+      : visualMovement.value),
+)
 
 const rendererStyle = computed(() => ({
   width: `${skinStore.currentManifest.size.width}px`,
