@@ -26,6 +26,7 @@ const { t, isZh } = useI18n()
 const floor = ref<HTMLElement>()
 const hover = ref<Point | null>(null)
 const drag = ref<{
+  pointerId: number
   id: string
   offset: Point
   client: Point
@@ -53,6 +54,15 @@ const ghost = computed<RoomItem | null>(() => {
 const validGhost = computed(
   () => !!ghost.value && canPlace(room.layout.items, ghost.value, props.pet, drag.value?.id),
 )
+const speechStyle = computed(() => {
+  const edge = props.pet.x < 2 ? 'left' : props.pet.x > 9 ? 'right' : 'center'
+  return {
+    left: edge === 'left' ? '0%' : edge === 'right' ? '100%' : '50%',
+    transform: 'translateX(' + (edge === 'left' ? '0' : edge === 'right' ? '-100%' : '-50%') + ')',
+    '--tail-left':
+      edge === 'left' ? '20px' : edge === 'right' ? 'calc(100% - 20px)' : 'calc(50% - 3px)',
+  }
+})
 function itemStyle(item: RoomItem) {
   const size = CATALOG[item.type]
   return {
@@ -68,14 +78,20 @@ function point(event: PointerEvent): Point | null {
     ? pointFromClient(event.clientX, event.clientY, floor.value.getBoundingClientRect())
     : null
 }
-function cancel() {
+function endDrag() {
+  const pointerId = drag.value?.pointerId
   drag.value = null
+  if (pointerId !== undefined && floor.value?.hasPointerCapture?.(pointerId))
+    floor.value.releasePointerCapture(pointerId)
+}
+function cancel() {
+  endDrag()
   hover.value = null
   room.selectedId = null
   emit('cancel')
 }
 function onFloorDown(event: PointerEvent) {
-  if (event.button !== 0) return
+  if (event.button !== 0 || drag.value) return
   const cell = point(event)
   if (!cell) return
   floor.value?.focus({ preventScroll: true })
@@ -91,9 +107,9 @@ function onFloorDown(event: PointerEvent) {
   } else room.selectedId = null
 }
 function onItemDown(event: PointerEvent, item: RoomItem) {
-  if (event.button !== 0) return
-  if (!room.editing) {
-    emit('walk', { x: item.x, y: item.y })
+  if (event.button !== 0 || drag.value) return
+  if (!room.editing || props.placing) {
+    onFloorDown(event)
     return
   }
   room.selectedId = item.id
@@ -102,6 +118,7 @@ function onItemDown(event: PointerEvent, item: RoomItem) {
   if (!cell) return
   floor.value?.focus({ preventScroll: true })
   drag.value = {
+    pointerId: event.pointerId,
     id: item.id,
     offset: { x: cell.x - item.x, y: cell.y - item.y },
     client: { x: event.clientX, y: event.clientY },
@@ -121,6 +138,7 @@ function onItemClick(event: MouseEvent, item: RoomItem) {
   floor.value?.focus({ preventScroll: true })
 }
 function onPointerMove(event: PointerEvent) {
+  if (drag.value && event.pointerId !== drag.value.pointerId) return
   const cell = point(event)
   hover.value = cell
   if (!drag.value) return
@@ -131,7 +149,7 @@ function onPointerMove(event: PointerEvent) {
     : null
 }
 function onPointerUp(event: PointerEvent) {
-  if (!drag.value) return
+  if (!drag.value || event.pointerId !== drag.value.pointerId) return
   const current = drag.value
   const cell = point(event)
   if (current.moved && cell) {
@@ -139,10 +157,12 @@ function onPointerUp(event: PointerEvent) {
     if (!room.move(current.id, destination, props.pet)) emit('notice', 'roomInvalid')
     else emit('notice', 'roomPlaced')
   }
-  drag.value = null
+  endDrag()
 }
-function onCancelPointer() {
-  drag.value = null
+function onCancelPointer(event?: Event) {
+  if (drag.value && event && 'pointerId' in event && event.pointerId !== drag.value.pointerId)
+    return
+  endDrag()
 }
 function onKey(event: KeyboardEvent) {
   if (event.key === 'Escape') {
@@ -192,7 +212,7 @@ function onPetClick() {
 watch(
   () => room.editing,
   () => {
-    drag.value = null
+    endDrag()
     hover.value = null
   },
 )
@@ -203,6 +223,7 @@ onMounted(() => {
   window.addEventListener('blur', onCancelPointer)
 })
 onUnmounted(() => {
+  endDrag()
   clearTimeout(clickTimer)
   window.removeEventListener('pointermove', onPointerMove)
   window.removeEventListener('pointerup', onPointerUp)
@@ -237,6 +258,7 @@ onUnmounted(() => {
       role="group"
       :aria-label="t('roomFloorLabel')"
       @pointerdown="onFloorDown"
+      @lostpointercapture="onCancelPointer"
       @keydown="onKey"
       @contextmenu.prevent="cancel"
     >
@@ -289,7 +311,9 @@ onUnmounted(() => {
         @click.stop="onPetClick"
       >
         <Transition name="room-speech">
-          <span v-if="bubble" class="pet-speech" role="status">{{ t(bubble) }}</span>
+          <span v-if="bubble" class="pet-speech" :style="speechStyle" role="status">
+            {{ t(bubble) }}
+          </span>
         </Transition>
         <span class="pet-ground-shadow"></span>
         <span class="pet-direction" :style="{ transform: 'scaleX(' + facing + ')' }">
@@ -628,7 +652,7 @@ onUnmounted(() => {
   border-right: 2px solid #9b9d78;
   border-bottom: 2px solid #9b9d78;
   bottom: -5px;
-  left: calc(50% - 3px);
+  left: var(--tail-left, calc(50% - 3px));
   transform: rotate(45deg);
 }
 .room-front-edge {
